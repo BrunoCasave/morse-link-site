@@ -187,7 +187,21 @@
     }
   }
 
-  const initialLang = getParamLang() ?? getStoredLang() ?? "en";
+  function getBrowserLang() {
+    try {
+      const langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language];
+      for (const l of langs) {
+        if (!l) continue;
+        const n = normalizeLang(l);
+        if (n && supported.includes(n) && (n !== "en" || /^en/i.test(l))) return n;
+      }
+    } catch (_) {
+      // ignore
+    }
+    return null;
+  }
+
+  const initialLang = getParamLang() ?? getStoredLang() ?? getBrowserLang() ?? "en";
   setStoredLang(initialLang);
   applyLang(initialLang);
   rewriteInternalLinks(initialLang);
